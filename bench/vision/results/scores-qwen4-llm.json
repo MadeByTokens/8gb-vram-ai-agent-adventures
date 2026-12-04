@@ -1,0 +1,232 @@
+[
+ {
+  "id": "ocr-invoice-1",
+  "category": "ocr",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "invoice_number": true,
+   "date": true,
+   "total": true,
+   "item0.description": true,
+   "item0.qty": true,
+   "item0.amount": true,
+   "item1.description": true,
+   "item1.qty": true,
+   "item1.amount": true,
+   "item2.description": true,
+   "item2.qty": true,
+   "item2.amount": true
+  },
+  "wall_s": 32.6,
+  "tokens": 335
+ },
+ {
+  "id": "ocr-invoice-2",
+  "category": "ocr",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "invoice_number": true,
+   "date": true,
+   "total": true,
+   "item0.description": true,
+   "item0.qty": true,
+   "item0.amount": true,
+   "item1.description": true,
+   "item1.qty": true,
+   "item1.amount": true,
+   "item2.description": true,
+   "item2.qty": true,
+   "item2.amount": true,
+   "item3.description": true,
+   "item3.qty": true,
+   "item3.amount": true
+  },
+  "wall_s": 37.8,
+  "tokens": 418
+ },
+ {
+  "id": "ocr-invoice-3",
+  "category": "ocr",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "invoice_number": true,
+   "date": true,
+   "total": true,
+   "item0.description": true,
+   "item0.qty": true,
+   "item0.amount": true,
+   "item1.description": true,
+   "item1.qty": true,
+   "item1.amount": true,
+   "item2.description": true,
+   "item2.qty": true,
+   "item2.amount": true,
+   "item3.description": true,
+   "item3.qty": true,
+   "item3.amount": true
+  },
+  "wall_s": 36.4,
+  "tokens": 330
+ },
+ {
+  "id": "bbox-shapes-1",
+  "category": "bbox",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "pixel": {
+    "score": 1.0,
+    "mean_iou": 0.8571654537166148
+   },
+   "best_convention": "pixel",
+   "best": {
+    "score": 1.0,
+    "mean_iou": 0.8571654537166148
+   },
+   "boxes": 4
+  },
+  "wall_s": 42.5,
+  "tokens": 536
+ },
+ {
+  "id": "bbox-shapes-2",
+  "category": "bbox",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "pixel": {
+    "score": 1.0,
+    "mean_iou": 0.8199997259102478
+   },
+   "best_convention": "pixel",
+   "best": {
+    "score": 1.0,
+    "mean_iou": 0.8199997259102478
+   },
+   "boxes": 5
+  },
+  "wall_s": 41.9,
+  "tokens": 539
+ },
+ {
+  "id": "bbox-shapes-3",
+  "category": "bbox",
+  "score": 0.3333333333333333,
+  "parsed": true,
+  "detail": {
+   "pixel": {
+    "score": 0.3333333333333333,
+    "mean_iou": 0.3140558815242145
+   },
+   "best_convention": "norm1000_xyxy",
+   "best": {
+    "score": 0.6666666666666666,
+    "mean_iou": 0.6363378706248274
+   },
+   "boxes": 6
+  },
+  "wall_s": 52.6,
+  "tokens": 796
+ },
+ {
+  "id": "understand-chart",
+  "category": "understanding",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "highest": true,
+   "quito": true,
+   "above_50": true,
+   "lowest": true
+  },
+  "wall_s": 21.9,
+  "tokens": 212
+ },
+ {
+  "id": "understand-count",
+  "category": "understanding",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "red": true,
+   "blue": true,
+   "total": true
+  },
+  "wall_s": 60.0,
+  "tokens": 1022
+ },
+ {
+  "id": "understand-spatial",
+  "category": "understanding",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "top_right": true,
+   "left_of_black_square": true,
+   "below_green_triangle": true,
+   "circles": true
+  },
+  "wall_s": 29.3,
+  "tokens": 246
+ },
+ {
+  "id": "cad-plate-1",
+  "category": "cad",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "width": true,
+   "height": true,
+   "hole_count": true,
+   "hole_diameter": true,
+   "hole_pitch": true,
+   "first_hole_x": true,
+   "hole_y": true,
+   "part_number": true,
+   "material": true
+  },
+  "wall_s": 37.0,
+  "tokens": 505
+ },
+ {
+  "id": "cad-plate-2",
+  "category": "cad",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "width": true,
+   "height": true,
+   "hole_count": true,
+   "hole_diameter": true,
+   "hole_pitch": true,
+   "first_hole_x": true,
+   "hole_y": true,
+   "part_number": true,
+   "material": true
+  },
+  "wall_s": 30.7,
+  "tokens": 341
+ },
+ {
+  "id": "cad-plate-3",
+  "category": "cad",
+  "score": 1.0,
+  "parsed": true,
+  "detail": {
+   "width": true,
+   "height": true,
+   "hole_count": true,
+   "hole_diameter": true,
+   "hole_pitch": true,
+   "first_hole_x": true,
+   "hole_y": true,
+   "part_number": true,
+   "material": true
+  },
+  "wall_s": 28.2,
+  "tokens": 317
+ }
+]

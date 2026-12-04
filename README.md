@@ -21,7 +21,7 @@ a coding agent that reads files, runs commands and edits code, entirely offline.
 | 🧢 | [**ThinkingCap Gemma 4 26B**](docs/models/thinkingcap-gemma4-26b-a4b.md)<br>`thinkingcap` | 26B MoE, 4B active | 64K | 17.4 tok/s | 17/18 | not run | Gemma told to think less: half the thinking, one fewer solve. |
 | ⚡ | [**Nemotron 3.5 Bolt 74B**](docs/models/nemotron-bolt-74b.md)<br>`bolt` | 74B hybrid MoE, 9B active | 128K | 14 tok/s | 15/18 | 91% | The biggest one here. 74B in 2 bits, slow and thoughtful. |
 | 🐉 | [**Qwen3.6-35B-A3B**](docs/models/qwen3.6-35b-a3b.md)<br>`qwen36` | 35B MoE, 3B active | 128K | 39 tok/s (23) | 16/18 | **100%** | The yardstick everyone else is measured against. |
-| 🐲 | [**Qwen4-35B-A3B**](docs/models/qwen4-35b-a3b.md)<br>`qwen4` | 35B MoE, 3B active | 128K | 25 tok/s (25) | 17/18 | not run | Qwen3.6's successor: half the tokens and time per pibench run. Needs a second, newer llama.cpp build. |
+| 🐲 | [**Qwen4-35B-A3B**](docs/models/qwen4-35b-a3b.md)<br>`qwen4` | 35B MoE, 3B active | 128K | 25 tok/s (25) | 17/18 | 97% | Qwen3.6's successor: half the tokens and time per pibench run. Needs a second, newer llama.cpp build. |
 | 🏎️ | [**Qwen3.8 distill**](docs/models/qwen3.8-35b-a3b-distill.md)<br>`distill` | 35B MoE, 3B active | 128K | **49 tok/s** (26) | 16/18 | 88% | Quick jobs (2.5 min). Thinks in haiku. |
 | 🌱 | [**Groot-19B-A3B**](docs/models/groot-19b-a3b.md)<br>`groot` | 19B MoE, 3B active | 128K | 47 tok/s (39.5) | **18/18** | 74% | Qwen3.6 with half the experts. Among the fastest big models here. |
 | 💧 | [**LFM2.5-24B-A2B**](docs/models/lfm2.5-24b-a2b.md)<br>`lfm25` | 24B conv/attention MoE, 2B active | 128K | 43.5 tok/s (31.5) | 10/18 | text only | Not a Qwen. Trained inside agent harnesses, pi among them. |

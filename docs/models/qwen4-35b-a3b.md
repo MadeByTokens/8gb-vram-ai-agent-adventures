@@ -11,7 +11,7 @@
 > | Prompt processing | **273 tok/s** (16K-token prompt) |
 > | Code check | correct, 0/500 wrong, 991 tokens |
 > | [pibench](../pibench.md) | **17/18** solved (99% of hidden tests), **1.6 min** median per run |
-> | [Vision probe](../vision-probe.md) | not run yet |
+> | [Vision probe](../vision-probe.md) | **97%**: OCR, understanding and CAD perfect; boxes 89%, and 78% in pixels as asked (Qwen3.6: 7%) |
 > | [Security audit](../security.md) | clean |
 > | Launch | `scripts/llm qwen4` (needs a second, newer llama.cpp build: see Install & run) |
 
@@ -71,6 +71,9 @@ bash utils/audit-gguf.sh models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-
 # 2. Server + pi
 scripts/llm qwen4
 
+# ...with images (the projector runs on the CPU)
+scripts/llm qwen4 --image
+
 # Server only
 QMODEL=qwen4 bash scripts/run-qwen.sh
 ```
@@ -100,6 +103,9 @@ All on the laptop (RTX 2070 Max-Q 8 GB, 32 GB RAM), 128K context, q8_0 KV, 2026-
   depth ≥ 2) is why we tried only depth 1.
 - **Code check** ([`qwen-codecheck.py`](../../scripts/qwen-codecheck.py), sandboxed): doctests pass, 0/500 random
   inputs wrong, 991 tokens at 27.9 tok/s.
+- **[Vision probe](../vision-probe.md)** (through `scripts/llm qwen4`, projector on the CPU): **97%**. OCR, understanding and
+  CAD 100%; boxes 89% in any format and **78% in pixels as asked**, where Qwen3.6 gives normalized 0–1000 boxes
+  (7% as asked). Median 37 s and 380 tokens an image (Qwen3.6: 43 s, 445).
 - **pibench:** 17/18, 99% of hidden tests; median 1.6 min and 1,774 output tokens a run (Qwen3.6: 3.4 min, 3,480).
 
 ## How it behaves

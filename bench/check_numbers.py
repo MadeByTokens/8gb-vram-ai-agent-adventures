@@ -225,5 +225,8 @@ same("qwen4: template renders that differ",
      open(os.path.join(BENCH, "audits/2026-12-04/qwen4-35b-a3b-render-compare.txt")).read().split("\n")[1],
      "180 renders, 0 differ")
 
+q4v = [ln for ln in open(os.path.join(BENCH, "vision/results/summary.md")) if ln.startswith("| qwen4-llm |")][0].split("|")
+same("qwen4: vision OCR, boxes as asked, overall", (q4v[2].strip(), q4v[3].strip(), q4v[7].strip()), ("100%", "78%", "**97%**"))
+
 print("\nall agree" if not bad else f"\n{bad} disagree")
 raise SystemExit(bool(bad))

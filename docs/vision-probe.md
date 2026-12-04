@@ -25,6 +25,7 @@ answer has to be JSON. Each model uses its own vision projector and launcher def
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [**Gemma 4 26B-A4B**](models/gemma4-26b-a4b.md) | 100% | 0% | 100% | 100% | 100% | **100%** | 70 s |
 | [**Qwen3.6-35B-A3B**](models/qwen3.6-35b-a3b.md) | 100% | 7% | 100% | 100% | 100% | **100%** | 43 s |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b.md) ⁴ | 100% | **78%** | 89% | 100% | 100% | **97%** | 37 s |
 | [Bonsai 2 27B](models/bonsai2-27b.md) | 100% | **67%** | 100% | 100% | 93% | **98%** | 38 s |
 | [Ornith-1.5-35B-A3B](models/ornith-1.5-35b-a3b.md) ² | 100% | 13% | 87% | 100% | 100% | **97%** | 33 s |
 | [LFM3-VL-2B](models/lfm3-vl-2b.md) ² | 100% | 7% | 100% | 69% | 93% | **91%** | 8 s |
@@ -37,7 +38,7 @@ answer has to be JSON. Each model uses its own vision projector and launcher def
 "Overall" counts boxes in whatever coordinate format the model chose (more on that in a second).
 Measured 2026-10-23 (¹ 2026-10-26, ² 2026-10-27/28), one answer per image. ³ 2026-10-30, one seed of the
 [fine-tuned LFM3-VL](fine-tuning.md#did-it-hold-up-2026-10-30) with thinking off; the same model untuned with
-thinking off scored 68%. LocateAnything-3B (boxes only,
+thinking off scored 68%. ⁴ 2026-12-04, through `scripts/llm qwen4` (its static split is the same as `run-qwen.sh`'s), on its second llama.cpp build. LocateAnything-3B (boxes only,
 [visual control](visual-control.md#locateanything-3b-boxes-instead-of-tool-calls)), LFM2.5-VL-450M and
 ThinkingCap Gemma also take images but didn't sit this probe. Flint, Spark, Dory, LFM3-1.7B, LFM2.5-24B, the
 Nemotron E4B, VibeThinker and TwIL are text-only.
