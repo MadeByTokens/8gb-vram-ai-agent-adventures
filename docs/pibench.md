@@ -56,6 +56,7 @@ container with no network at all. The nuts and bolts (and how to run it yourself
 | 🥇 [**Gemma 4 26B-A4B**](models/gemma4-26b-a4b.md) | **18/18** | 100% | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 4.8 min | 0 |
 | 🥇 [**Groot-19B-A3B**](models/groot-19b-a3b.md) ² | **18/18** | 100% | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3.1 min | 0 |
 | [ThinkingCap Gemma 4 26B](models/thinkingcap-gemma4-26b-a4b.md) ² | 17/18 | 98% | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 5.5 min | 0 |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b.md) ¹⁰ | 17/18 | 99% | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 1.6 min | 0 |
 | [Qwen3.8 distill](models/qwen3.8-35b-a3b-distill.md) | 16/18 | 98% | 3/3 | 3/3 | 3/3 | 2/3 | 2/3 | 3/3 | 2.5 min | 0 |
 | [Qwen3.6-35B-A3B](models/qwen3.6-35b-a3b.md) | 16/18 | 96% | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3.4 min | 0 |
 | [Bonsai 2 27B](models/bonsai2-27b.md) at 32K ⁶ | 16/18 | 97% | 3/3 | 3/3 | 2/3 | 3/3 | 2/3 | 3/3 | 6.0 min | 2 of 18 ⁷ |
@@ -84,7 +85,8 @@ harness, 90 more attempts. VibeThinker went through its [tool-call proxy](models
 same fork: Bonsai with the q8_0 KV cache that lets it [fit 32K](../bench/bonsai-ctx/README.md); the 16K row ran on
 PrismML's own build. ⁷ Both had already passed every test. ⁸ 2026-11-07, our fork's `moe-cache-max-batch` build (functionally `69ca796`), same harness, 18 more
 attempts, at its launcher's 24K with a q4_0 KV cache; one repeat at 32K solved 3/6, twice as slow
-([its page](models/twil-8b.md#our-numbers)). ⁹ Six of them had already passed every test.
+([its page](models/twil-8b.md#our-numbers)). ⁹ Six of them had already passed every test. ¹⁰ 2026-12-04, on a second build
+(upstream `df636cd87` + `--moe-cache-max-batch`, branch `adventures-sync-2026-12-04`), same harness, 18 more attempts.
 
 "Hidden tests passed" has a floor: the untouched starter files already pass 12 of the bug fix's 27 tests and 3 of
 the feature's 8. The Gemma 12B coder never changed a file, so its 28% is that floor.

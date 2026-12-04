@@ -1,0 +1,139 @@
+# 🐲 Qwen4-35B-A3B — Qwen3.6's layout plus an n-gram table read from disk
+
+> **TL;DR**
+>
+> | | |
+> |---|---|
+> | On disk | 32 GB in two shards (`UD-IQ4_XS`: 20.5 GB model + 11.5 GB n-gram table, read from disk on demand) + 0.9 GB vision projector |
+> | Where it lives | 38 of 40 layers' experts and the n-gram table off the GPU, everything else on it; 20.3 GB of RAM |
+> | Context | **128K** (the model does 1M) |
+> | Generation | **25.3 tok/s** (Qwen3.6: 22.8 static, 39.4 with its expert cache); the cache and MTP don't help here |
+> | Prompt processing | **273 tok/s** (16K-token prompt) |
+> | Code check | correct, 0/500 wrong, 991 tokens |
+> | [pibench](../pibench.md) | **17/18** solved (99% of hidden tests), **1.6 min** median per run |
+> | [Vision probe](../vision-probe.md) | not run yet |
+> | [Security audit](../security.md) | clean |
+> | Launch | `scripts/llm qwen4` (needs a second, newer llama.cpp build: see Install & run) |
+
+## What is it?
+
+**Qwen4-35B-A3B** (Qwen, Apache 2.0, released 2026-12-03, revision `849378c`) keeps Qwen3.6-35B-A3B's
+layout: 40 layers (30 Gated DeltaNet + 10 attention), 256 experts of size 512 with 8 + 1 shared active per
+token (about 3B active), 2 KV heads of 256. On top of that it adds:
+
+- a **20B-parameter n-gram embedding table** (`per_layer_token_embd`, used at layer 2: 16 heads × 128 dims);
+- **sparse attention** in the attention layers (an indexer keeps a 2048-token budget);
+- **4-branch hyper-connection residuals** (`hc_*` tensors);
+- a one-layer **MTP head** for speculative decoding (inside Unsloth's shard 1).
+
+It thinks first (`<think> … </think>`). The template takes `reasoning_effort` = `xhigh`, `high`, `low` or `off`
+and rejects anything else, `medium` included (see Gotchas). GGUF architecture: `qwen4exp`.
+
+## How does it fit in 8 GB?
+
+The n-gram table is the big new piece, and llama.cpp's `--lazy-mode auto` (the default) never loads it: it
+reads the rows each token needs from disk. Shard 2 (11.5 GB) is that table alone, so the server's RAM use is
+the size of shard 1: **20.3 GB RSS** measured. The rest works like [Qwen3.6](qwen3.6-35b-a3b.md): experts in
+RAM, everything else on the GPU.
+
+What fits, measured 2026-12-04 at 128K context with a q8_0 KV cache and ~1.5–2.1 GB of VRAM used by the
+desktop:
+
+| Setting | Result |
+|---|---|
+| NCMOE 34, `-ub 2048` | out of memory at the KV cache (1360 MiB) |
+| NCMOE 38, `-ub 2048` | out of memory at the 1.5 GiB compute buffer (the 248K-token vocabulary makes it big) |
+| **NCMOE 38, `-ub 1024`** | **fits, own peak 7356 MiB with the desktop** — the default |
+
+Each layer's experts weigh 0.41 GiB in this file and the non-expert weights 2.0 GiB, so 2.8 GiB
+on the GPU at NCMOE 38 (sizes from the tensor table: [`bench/qwen4/gpu_size.py`](../../bench/qwen4/gpu_size.py)).
+It needs about **21 GB of free RAM**: close the browser first.
+
+## Install & run
+
+It needs llama.cpp with upstream `74e7f4465` (#33626, "model: qwen4"), which our default build
+(`adventures-sync-2026-11-08`) doesn't have (it fails with an unknown tokenizer pre `qwen4`). Merging upstream into
+our branch conflicted heavily, so for now Qwen4 runs from a second build, upstream `df636cd87` (2026-12-04)
+plus our `--moe-cache-max-batch` patch, branch `adventures-sync-2026-12-04` (not pushed yet). Qwen4 doesn't use
+the expert cache, so a stock upstream build at `df636cd87` or later works too. `run-qwen.sh` looks for it in
+`../llama.cpp-sync1204/build/`, or wherever `QWEN4_LLAMA` points.
+
+```bash
+# 0. A llama.cpp build with Qwen4 support, next to this repo (stock upstream works)
+LLAMA_REPO=https://github.com/ggml-org/llama.cpp LLAMA_REF=df636cd87 SRC_DIR=../llama.cpp-sync1204 \
+  bash scripts/build-llama-cuda.sh
+
+# 1. Download + sha256-check (~33 GB), then audit it
+bash scripts/download-models.sh qwen4
+bash utils/audit-gguf.sh models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
+  --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja
+
+# 2. Server + pi
+scripts/llm qwen4
+
+# Server only
+QMODEL=qwen4 bash scripts/run-qwen.sh
+```
+
+## Official numbers
+
+Qwen's chart compares it with Qwen3.8-Flash-Next, Qwen3.8-27B and Inkling 2 Mini, not with Qwen3.6, and it beats
+Inkling 2 Mini on most rows. Three of its rows: DeepSWE 61.8, Terminal-Bench 4.1 21.2, NL2Repo 51.7. Their
+numbers, not checked here.
+
+## Our numbers
+
+All on the laptop (RTX 2070 Max-Q 8 GB, 32 GB RAM), 128K context, q8_0 KV, 2026-12-04. Raw output in
+[`bench/qwen4/raw/`](../../bench/qwen4/raw/).
+
+| Setup | Decode | Prompt (16K tokens) | VRAM |
+|---|---:|---:|---|
+| **Static, NCMOE 38, `-ub 1024`** (default) | **25.3 tok/s** | **273 tok/s** | own peak 7356 MiB with the desktop |
+| Expert cache 1100 MiB, max batch 128 (same VRAM) | 25.5 tok/s | 159 tok/s | |
+| MTP draft depth 1 (NCMOE 39, MTP layer's experts on the CPU) | 24.7 tok/s | 246 tok/s | 7321 MiB |
+
+- **Expert cache:** no gain. It gets 1100 MiB here against 2900 MiB on Qwen3.6, about 6% of the 18 GB of experts,
+  and prompt processing suffers. Static it is.
+- **MTP:** the draft is right 90% of the time (mean accepted length 1.9), but decode is slower. Verifying two tokens
+  per step reads about twice as many experts from RAM, which is what limits this setup. The MTP context also
+  needs its own 571 MiB compute buffer, which doesn't fit at NCMOE 38. Upstream issue #33673 (CUDA crash at draft
+  depth ≥ 2) is why we tried only depth 1.
+- **Code check** ([`qwen-codecheck.py`](../../scripts/qwen-codecheck.py), sandboxed): doctests pass, 0/500 random
+  inputs wrong, 991 tokens at 27.9 tok/s.
+- **pibench:** 17/18, 99% of hidden tests; median 1.6 min and 1,774 output tokens a run (Qwen3.6: 3.4 min, 3,480).
+
+## How it behaves
+
+Short and direct on pibench: about half of Qwen3.6's output tokens and time per run, 2–17 tool calls a task.
+The one miss, `login-goodreads` r3, scraped only part of the author list (1 of 3 tests): the other two
+attempts at the same task passed. Not analysed further yet.
+
+## Security audit
+
+Both shards and the projector are **clean** ([audits](../../bench/audits/2026-12-04/), [security.md](../security.md)).
+Unsloth's chat template differs from Qwen's `chat_template.jinja` in one place: past assistant turns put
+`<think>`/`</think>` inside the `{% generation %}` block (which only matters for training loss masks). Rendered
+on 180 combinations of conversation, effort, `preserve_thinking`, generation prompt and tools, both produce
+identical text ([`render_cmp.py`](../../bench/audits/2026-12-04/render_cmp.py)).
+
+## Gotchas
+
+- **`reasoning_effort` must be `low`, `high`, `xhigh` or `off`.** pi's default thinking level is `medium`, which the
+  server rejects with HTTP 400. `config/pi-provider.json` maps pi's levels (minimal/low → low, medium/high → high,
+  xhigh → xhigh), and pibench copies that map into its own config.
+- **`preserve_thinking` defaults to true**: earlier turns' reasoning stays in the prompt.
+- **Different llama.cpp build** from every other model (see Install). Bonsai 2, Dory and LocateAnything need the
+  default build, so the two coexist.
+- `--lazy-mode auto` needs mmap (the default). With `--load-mode none` or `--no-mmap` the 11.5 GB table would have
+  to fit in RAM.
+- Disk: about 33 GB for both shards and the projector.
+
+## Knobs
+
+| Variable | Default | Notes |
+|---|---|---|
+| `NCMOE` | 38 | 37 would need ~0.4 GiB more VRAM than the desktop leaves by day |
+| `UBATCH` | 1024 | 2048 doesn't fit at NCMOE 38 |
+| `KVQUANT` | q8_0 | 128K = 1360 MiB |
+| `QWEN4_LLAMA` | `../llama.cpp-sync1204` | the llama.cpp tree whose `build/bin/llama-server` runs Qwen4 |
+| `EXTRA_ARGS` | | e.g. MTP: `--spec-type draft-mtp --spec-draft-n-max 1 -ot blk\.40\.ffn_.*_exps=CPU` with `NCMOE=39` |

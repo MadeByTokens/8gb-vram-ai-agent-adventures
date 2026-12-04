@@ -57,7 +57,7 @@ Read this first after a restart, then continue with the first unchecked step.
       `-ot blk\.40\.ffn_.*_exps=CPU` (7321 MiB). Acceptance 90%, mean len 1.9, but decode 24.7 vs 25.3 and prefill 246 vs 273
       without MTP: verifying 2 tokens reads ~2x the CPU experts. Not worth it; raw/qwen-bench-mtp1-*.txt) MTP: add `--spec-type draft-mtp --spec-draft-n-max 1` via EXTRA_ARGS (run-qwen's MTP=1 is dense-only);
       measure decode and acceptance vs no MTP; VRAM cost comes out of the cache.
-- [ ] 9. Vision probe (optional), docs: `docs/models/qwen4-35b-a3b.md`, `scripts/llm` entry (NAMES, model(),
+- [x] 9. (done 2026-12-04 except the vision probe and docs/up-next.md, which has unrelated uncommitted edits) Vision probe (optional), docs: `docs/models/qwen4-35b-a3b.md`, `scripts/llm` entry (NAMES, model(),
       page()), scoreboard row, cheatsheet (`scripts/llm list --md`), `docs/up-next.md`, `docs/reproduce.md`,
       `bench/check_numbers.py`. Commit inputs + raw outputs with the write-up.
 - [ ] 10. Ask the user before: pushing either repo, making the new build the default, or retrying the

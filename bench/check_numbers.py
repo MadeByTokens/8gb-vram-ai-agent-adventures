@@ -5,6 +5,7 @@ Needs no GPU, no models and nothing git-ignored, so it works on a clean clone. A
 result files can be compared the same way, remembering that sampled runs differ a little.
 Usage: python3 bench/check_numbers.py
 """
+import csv
 import json
 import math
 import os
@@ -209,6 +210,20 @@ tc_both = [r for r in TC.values() if not r["bonsai2"].startswith("ERROR") and no
 same("template-compare: renders, errors (bonsai2), efforts that fail (bonsai2 / unsloth), identical where both render",
      (len(TC), sum(r["bonsai2"].startswith("ERROR") for r in TC.values()), tc_err["bonsai2"], tc_err["unsloth"],
       sum(r["bonsai2"] == r["unsloth"] for r in tc_both), len(tc_both)), (72, 18, ["high"], [], 54, 54))
+
+# Qwen4-35B-A3B (docs/models/qwen4-35b-a3b.md): qwen-bench raw output, pibench rows, the template render check
+def qbench(name):
+    t = open(os.path.join(BENCH, "qwen4/raw", name)).read()
+    return (float(re.search(r"gen ([\d.]+) t/s", t).group(1)), int(re.search(r"prefill: \d+ tokens at (\d+) t/s", t).group(1)))
+same("qwen4: decode, prefill (static NCMOE 38 / cache 1100 / MTP 1)",
+     [qbench(f) for f in ("qwen-bench-ncmoe38-ub1024.txt", "qwen-bench-cache1100-mb128-ub1024.txt",
+                          "qwen-bench-mtp1-ncmoe39-mtpexpcpu.txt")], [(25.3, 273), (25.5, 159), (24.7, 246)])
+with open(os.path.join(BENCH, "results/results.csv")) as f:
+    q4 = [r for r in csv.DictReader(f) if r["model"] == "qwen4"]
+same("qwen4: pibench solved / attempts", (sum(r["solved"] == "True" for r in q4), len(q4)), (17, 18))
+same("qwen4: template renders that differ",
+     open(os.path.join(BENCH, "audits/2026-12-04/qwen4-35b-a3b-render-compare.txt")).read().split("\n")[1],
+     "180 renders, 0 differ")
 
 print("\nall agree" if not bad else f"\n{bad} disagree")
 raise SystemExit(bool(bad))

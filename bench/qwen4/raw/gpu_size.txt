@@ -1,0 +1,15 @@
+token_embd (CPU) 0.33 GiB; non-layer (output etc.) 0.39 GiB
+dense per layer: sum 1.61 GiB (incl. MTP blk.40 0.04)
+experts per layer: min 0.406 max 0.516 GiB, layers 41 (MTP blk.40 0.516)
+NCMOE 30: weights on GPU 6.03 GiB
+NCMOE 31: weights on GPU 5.62 GiB
+NCMOE 32: weights on GPU 5.22 GiB
+NCMOE 33: weights on GPU 4.81 GiB
+NCMOE 34: weights on GPU 4.41 GiB
+NCMOE 35: weights on GPU 4.00 GiB
+NCMOE 36: weights on GPU 3.59 GiB
+NCMOE 37: weights on GPU 3.19 GiB
+NCMOE 38: weights on GPU 2.78 GiB
+NCMOE 39: weights on GPU 2.37 GiB
+NCMOE 40: weights on GPU 1.97 GiB
+
