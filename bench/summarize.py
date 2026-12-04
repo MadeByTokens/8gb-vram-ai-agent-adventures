@@ -8,7 +8,9 @@ import statistics
 from collections import defaultdict
 
 BENCH = os.path.dirname(os.path.abspath(__file__))
-scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(BENCH, "results/raw/*/*/*/score.json")))]
+# run-bench.sh renames a run that failed at the API with no output to rN.invalid: not a model result.
+scores = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(BENCH, "results/raw/*/*/*/score.json")))
+          if not os.path.dirname(p).endswith(".invalid")]
 if not scores:
     raise SystemExit("no results yet")
 

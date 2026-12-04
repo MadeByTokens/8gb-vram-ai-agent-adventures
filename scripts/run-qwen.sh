@@ -17,6 +17,8 @@
 #   e4b      NVIDIA Nemotron 3.5 Bolt E4B     DENSE 8B (4B eff.), 6.2 GB -> all on GPU (-ngl 999), upstream
 #   groot    Groot-19B-A3B-261023 Q4_K_M      MoE, 3B active, 11.7 GB -> experts partly in RAM, upstream
 #   ornith   Ornith-1.5-35B-A3B Q4_K_M        MoE, 3B active, 21.7 GB -> experts in RAM, upstream
+#   qwen4    Qwen4-35B-A3B UD-IQ4_XS          MoE, 3B active, 20.5 GB + 11.5 GB n-gram table read from disk,
+#            experts in RAM; needs the fork's adventures-sync-2026-12-04 build (QWEN4_LLAMA)
 #   lfm25    LFM2.5-24B-A2B QAD Q4_0          MoE, 2B active, 13.6 GB -> experts partly in RAM, upstream
 #   lfm3     LFM3-1.7B Q8_0                   DENSE, all on GPU, agent model
 #   lfm3vl   LFM3-VL-2B Q8_0                  DENSE, all on GPU, vision (--image)
@@ -39,7 +41,7 @@
 # weights (the per-model CTX below).
 #
 # Config (override via env vars):
-#   QMODEL     qwen36 | distill | bonsai2 | bonsai2q2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | lfm25 | lfm3 | lfm3vl | lfm25vl | locate | lfm3audio | vibe3b | vibe15 | twil | eg2 | d1 | clefflash  (default: qwen36)
+#   QMODEL     qwen36 | distill | bonsai2 | bonsai2q2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | qwen4 | lfm25 | lfm3 | lfm3vl | lfm25vl | locate | lfm3audio | vibe3b | vibe15 | twil | eg2 | d1 | clefflash  (default: qwen36)
 #   MODEL      path to the .gguf                       (default: per QMODEL)
 #   MMPROJ     vision projector                        (default: per QMODEL; used with --image)
 #   MMPROJ_GPU 1 = vision projector on the GPU, 0 = CPU  (default: 0; qwen3vl 1 — its 0.75 GB
@@ -325,6 +327,29 @@ case "$QMODEL" in
     _moecache=2983; _moecache_desk=430
     _batch=2048
     _temp=1.0 ;;
+  qwen4)
+    # Qwen Qwen4-35B-A3B (arch qwen4exp): Qwen3.6's layout (40 layers, 30 Gated DeltaNet + 10 attention,
+    # 256 experts / 8 active + 1 shared, 2 KV heads x 256) with sparse attention (an indexer picks at most
+    # 2048 tokens per attention layer), 4-branch hyper-connection residuals, a 1-layer MTP head (in the
+    # file) and a 20B n-gram embedding table at layer 2. The table (the second file, 11.5 GB) stays on
+    # disk under llama.cpp's default --lazy-mode auto; only the first file's 20.5 GB is loaded.
+    # Needs upstream 74e7f4465 (tokenizer "qwen4"): our fork's adventures-sync-2026-12-04 branch, built
+    # in a worktree next to the default build (QWEN4_LLAMA). Sampling: the card's thinking-mode settings.
+    # See docs/models/qwen4-35b-a3b.md.
+    KIND=moe
+    _dir="$REPO_ROOT/models/qwen4-35b-a3b"
+    _model="$_dir/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+    _mmproj="$_dir/mmproj-F16.gguf"
+    ALIAS=qwen4-35b-a3b
+    _ngl=99; _ctx=; _minp=0
+    _bin="${QWEN4_LLAMA:-$REPO_ROOT/../llama.cpp-sync1204}/build/bin/llama-server"
+    # Measured 2026-12-04 (desktop ~1.5-2.1 GB VRAM by day), 128K q8_0 KV: NCMOE 34 ran out for the KV cache, and at
+    # NCMOE 38 -ub 2048's 1.5 GiB compute buffer did not fit (big vocab), so -ub 1024. Own peak 7356 MiB with the desktop;
+    # decode 25.3 tok/s, prefill 273 tok/s (bench/qwen4/raw/). MOE_CACHE=1100 (same VRAM) gave 25.5 / 159: not worth it.
+    _ncmoe=38
+    _batch=2048
+    _ubatch=1024
+    _temp=1.0 ;;
   lfm25)
     # LiquidAI LFM2.5-24B-A2B: not a Qwen. 40 layers (30 short-conv + 10 GQA attention), the first 2
     # dense, then 64 experts / 4 active per layer (2.45B active). Text only. The QAD Q4_0 file was
@@ -478,7 +503,7 @@ case "$QMODEL" in
     _ncmoe=
     _temp=0 ;;
   *)
-    echo "ERROR: unknown QMODEL='$QMODEL' (use qwen36 | distill | bonsai2 | bonsai2q2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | lfm25 | lfm3 | lfm3vl | lfm25vl | locate | lfm3audio | vibe3b | vibe15 | twil | eg2 | d1 | clefflash)"; exit 1 ;;
+    echo "ERROR: unknown QMODEL='$QMODEL' (use qwen36 | distill | bonsai2 | bonsai2q2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | qwen4 | lfm25 | lfm3 | lfm3vl | lfm25vl | locate | lfm3audio | vibe3b | vibe15 | twil | eg2 | d1 | clefflash)"; exit 1 ;;
 esac
 
 MODEL="${MODEL:-$_model}"
@@ -532,7 +557,7 @@ PRESENCE_PENALTY="${PRESENCE_PENALTY:-${_pp:-0}}"
 REPEAT_PENALTY="${REPEAT_PENALTY:-${_rpen:-1.0}}"
 NP="${NP:-${_np:-1}}"
 BATCH="${BATCH:-${_batch:-512}}"
-UBATCH="${UBATCH:-${_batch:-512}}"
+UBATCH="${UBATCH:-${_ubatch:-${_batch:-512}}}"
 EXTRA_ARGS="${EXTRA_ARGS:-${_extra:-}}"
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8080}"

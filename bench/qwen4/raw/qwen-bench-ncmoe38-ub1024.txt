@@ -1,0 +1,5 @@
+== speed: gen 25.3 t/s, 1228 tokens in 49s (wall 50s)
+   reasoning chars: 2361 | content chars: 1947 | finish: stop
+== tool call: finish=tool_calls calls=[{"name": "read", "arguments": "{\"path\":\"scripts/run-qwen.sh\"}"}] (3s)
+== prefill: 16086 tokens at 273 t/s (59.0s); wall 61.6s
+   answer: `start.sh` brings up a Gemma 4 model server in the background (via `run-server.sh`)—launching one if it isn't already running, optionally auto-tuning the GPU/CPU expert split, waiting for it to become

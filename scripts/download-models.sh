@@ -26,6 +26,9 @@
 #            pruned to 19B and post-trained for agents (docs/models/groot-19b-a3b.md)
 #   ornith   Ornith-1.5-35B-A3B Q4_K_M (ornith-ai, ~21.7 GB + 0.9 GB vision) — Qwen3.6-class 35B-A3B,
 #            self-improvement post-training (docs/models/ornith-1.5-35b-a3b.md)
+#   qwen4    Qwen4-35B-A3B UD-IQ4_XS (unsloth, 2 files: ~20.5 GB model + MTP head, 11.5 GB n-gram table
+#            that llama.cpp reads from disk on demand; + 0.9 GB vision) — needs our fork synced past
+#            upstream 74e7f4465 (docs/models/qwen4-35b-a3b.md)
 #   lfm25    LFM2.5-24B-A2B QAD Q4_0 (LiquidAI, ~13.6 GB) — conv/attention hybrid MoE, 2B active;
 #            Q4_0 trained with quantization-aware distillation (docs/models/lfm2.5-24b-a2b.md)
 #   gemma    Gemma 4 26B-A4B QAT UD-Q4_K_XL + its MTP head (unsloth, ~14.5 GB; the file we measured: revision
@@ -62,7 +65,7 @@
 #
 # Usage:
 #   bash scripts/download-models.sh              # the default pair: qwen36 distill
-#   bash scripts/download-models.sh distill      # just one (qwen36 | distill | bonsai2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | lfm25 | gemma | gemmavis | tcgemma | lfm3 | lfm3vl | lfm3audio | bonsai2q2 | vibe3b | vibe15 | twil | d1 | eg2 | clefflash | locate | lfm25vl | klein | kleinte | kleinvae | iris | iriste | sdxl | sdxlvae)
+#   bash scripts/download-models.sh distill      # just one (qwen36 | distill | bonsai2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | qwen4 | lfm25 | gemma | gemmavis | tcgemma | lfm3 | lfm3vl | lfm3audio | bonsai2q2 | vibe3b | vibe15 | twil | d1 | eg2 | clefflash | locate | lfm25vl | klein | kleinte | kleinvae | iris | iriste | sdxl | sdxlvae)
 #
 # Overrides: ENV_NAME (env with huggingface_hub, default llamacpp), FOLLOW_MAIN=1.
 #
@@ -90,6 +93,7 @@ MODELS=(
   "e4b|nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB|1db54d5b12533ff1bcaa8e42cf4c667988a1f1be|nemotron-bolt-e4b|Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf:c8af2b8aea10a690a1d9491db744a9446660173cb38fc489612b556615a69612"
   "groot|GrootTeam/Groot-19B-A3B-261023-GGUF|2fa1ec958e3bbf7312cf0af97802ff26bfdc5260|groot-19b-a3b|Groot-19B-A3B-261023-Q4_K_M.gguf:0716cae1f19a39a786a463f7b8c068d50b3d7a74532fce73e5ea23ed98130796 mmproj-Groot-19B-A3B-261023-BF16.gguf:05a5c8a279b2589306824864d76d663063ba69ff1f399e6a283fae988fdff360"
   "ornith|ornith-ai/Ornith-1.5-35B-A3B-GGUF|12393612fd4f730ff5aadc23e9b8f9648aa49ceb|ornith-1.5-35b-a3b|Ornith-1.5-35B-Q4_K_M.gguf:42739874cc2ccfdb8523b23fbe52e29b2a7555c8176737ca9ca0b5d59859d41f mmproj-Ornith-1.5-35B-BF16.gguf:1921a36a85aee56cd2abd27f46701802c9d85a33474792e600df6c3b282a135d"
+  "qwen4|unsloth/Qwen4-35B-A3B-GGUF|85a51187d937d87d799be9a10fa30732ee31432c|qwen4-35b-a3b|UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf:513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf:419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4 mmproj-F16.gguf:3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
   "lfm25|LiquidAI/LFM2.5-24B-A2B-GGUF|0912d33141f77e10705345a6732bfd83f0252fdc|lfm2.5-24b-a2b|LFM2.5-24B-A2B-QAD-Q4_0.gguf:d1c03f73ecaf61017d70419eec9e5dc0b05d50ae26c23d522829b934fbabf8a5"
   "gemma|unsloth/gemma-4-26B-A4B-it-qat-GGUF|c1f25db7cf31985b52caa1db777eb72d17ca1c7c|gemma4-26b-a4b-qat|gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf:dcf179a91153e3a7ece792e48ef872180d9d6ef9b7677f0a0bd3e83cfe624d5e mtp-gemma-4-26B-A4B-it.gguf:62bd3af7f66c9308de9a5454233852f8c7324c93767e8dfb824ed45b9179864a"
   "gemmavis|unsloth/gemma-4-26B-A4B-it-GGUF|c099eb48e663fd284577b04978a94ffccb261841|gemma4-26b-a4b-qat|mmproj-BF16.gguf:41926ed5f1403cf5add23b0684992805ea6f97253096132e769e65646b8cef9d"
@@ -174,7 +178,7 @@ for want in "${WANT[@]}"; do
       fi
     done
   done
-  [ "$found" = 1 ] || { echo "ERROR: unknown model '$want' (use qwen36 | distill | bonsai2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | lfm25 | gemma | gemmavis | tcgemma | lfm3 | lfm3vl | lfm3audio | bonsai2q2 | vibe3b | vibe15 | twil | d1 | eg2 | clefflash | locate | lfm25vl | klein | kleinte | kleinvae | iris | iriste | sdxl | sdxlvae)"; FAIL=1; }
+  [ "$found" = 1 ] || { echo "ERROR: unknown model '$want' (use qwen36 | distill | bonsai2 | qwen3vl | dory | spark | flint | bolt | e4b | groot | ornith | qwen4 | lfm25 | gemma | gemmavis | tcgemma | lfm3 | lfm3vl | lfm3audio | bonsai2q2 | vibe3b | vibe15 | twil | d1 | eg2 | clefflash | locate | lfm25vl | klein | kleinte | kleinvae | iris | iriste | sdxl | sdxlvae)"; FAIL=1; }
 done
 
 exit "$FAIL"

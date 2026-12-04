@@ -1,0 +1,4 @@
+own doctests: Test passed. 
+random tests vs reference: 0/500 wrong
+finish=stop tokens=991 gen=27.9 t/s time=35s
+saved: bench/qwen4/raw/merge_intervals.py

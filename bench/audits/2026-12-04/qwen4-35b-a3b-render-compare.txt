@@ -1,0 +1,14 @@
+# python3 -I bench/audits/2026-12-04/render_cmp.py bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja bench/audits/2026-12-04/qwen4-35b-a3b-unsloth-chat_template.jinja  (jinja2 3.1.2, 2026-12-04)
+180 renders, 0 differ
+sample (effort off, plain, generation prompt):
+_end|>
+<|im_start|>system
+sys<|im_end|>
+<|im_start|>user
+hi<|im_end|>
+<|im_start|>assistant
+<think>think a</think>hello<|im_end|>
+<|im_start|>user
+again<|im_end|>
+<|im_start|>assistant
+<think></think>

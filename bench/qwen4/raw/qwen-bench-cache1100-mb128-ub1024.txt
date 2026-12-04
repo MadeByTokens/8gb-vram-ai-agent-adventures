@@ -1,0 +1,5 @@
+== speed: gen 25.5 t/s, 1387 tokens in 54s (wall 55s)
+   reasoning chars: 2903 | content chars: 1712 | finish: stop
+== tool call: finish=tool_calls calls=[{"name": "read", "arguments": "{\"path\":\"scripts/run-qwen.sh\"}"}] (7s)
+== prefill: 16086 tokens at 159 t/s (100.9s); wall 103.2s
+   answer: `start.sh` launches the Gemma 4 model server in the background (auto-tuning the best GPU/CPU expert split if configured), waits for it to finish loading, drops the user into the `pi` interactive chat 

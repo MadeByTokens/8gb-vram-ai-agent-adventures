@@ -145,15 +145,22 @@ stop_server() {  # stops only a server this script started
 }
 
 write_models_json() {  # write_models_json PATH — pi provider config for whatever is being served
-  python3 - "$1" "$GW" <<'PY'
+  python3 - "$1" "$GW" "$REPO_ROOT/config/pi-provider.json" <<'PY'
 import json, sys, urllib.request
-path, gw = sys.argv[1], sys.argv[2]
+path, gw, provider = sys.argv[1], sys.argv[2], sys.argv[3]
 mid = json.load(urllib.request.urlopen(f"http://{gw}:8080/v1/models"))["data"][0]["id"]
 ctx = json.load(urllib.request.urlopen(f"http://{gw}:8080/props"))["default_generation_settings"]["n_ctx"]
 cfg = {"providers": {"bench": {
     "api": "openai-completions", "apiKey": "dummy", "baseUrl": f"http://{gw}:8080/v1",
     "compat": {"supportsDeveloperRole": False},
     "models": [{"id": mid, "name": mid, "contextWindow": ctx, "input": ["text"], "reasoning": True}]}}}
+# A template that accepts only some reasoning_effort levels (Qwen4: low/high/xhigh/off) needs pi's
+# thinkingLevelMap, or pi's default "medium" is rejected with HTTP 400: copy it from our provider config.
+# Only for the models listed here, so earlier scores (Spark's map turns medium into high) stay comparable.
+NEEDS_MAP = {"qwen4-35b-a3b"}
+for m in json.load(open(provider)).get("models", []):
+    if m.get("id") == mid and mid in NEEDS_MAP and "thinkingLevelMap" in m:
+        cfg["providers"]["bench"]["models"][0]["thinkingLevelMap"] = m["thinkingLevelMap"]
 json.dump(cfg, open(path, "w"), indent=1)
 print(mid, ctx)
 PY
