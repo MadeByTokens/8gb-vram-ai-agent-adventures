@@ -10,9 +10,7 @@ Two health warnings before the numbers:
   background processes, the phase of the moon). Don't crown a winner over a 5% gap.
 - **Context is what fits**, at each launcher's defaults. Most of these models can do more on a
   bigger GPU; this is what they do on ours.
-- **pibench runs pi 1.3.0**, pinned in [`bench/Dockerfile`](../bench/Dockerfile), so every score here was
-  measured with the same pi. pi on the host (what `scripts/llm` opens) is 1.8.0 since 2026-12-04; moving
-  pibench to it would mean re-running the models before comparing.
+- **pibench uses pi 1.3.0**, pinned in [`bench/Dockerfile`](../bench/Dockerfile), whatever pi the host has.
 
 ## Everything at a glance
 
