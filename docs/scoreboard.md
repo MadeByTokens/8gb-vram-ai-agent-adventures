@@ -1,7 +1,7 @@
 # 🏆 The scoreboard
 
 Everything we measured, everything the vendors claim, side by side. All of it from one
-laptop: RTX 2070 Max-Q (8 GB VRAM), 32 GB RAM, CUDA builds of llama.cpp, 2026-10 and 2026-11. Every model's
+laptop: RTX 2070 Max-Q (8 GB VRAM), 32 GB RAM, CUDA builds of llama.cpp, 2026-10 to 2026-12. Every model's
 command is in [the cheatsheet](cheatsheet.md).
 
 Two health warnings before the numbers:
@@ -144,6 +144,34 @@ numbers are in the one at the top.
 one's thinking is: 557–784 tokens for the distill, about 1.5K for Flint and Bonsai, ~3.5K for
 Qwen3.6, ~4.7K for Spark.
 
+## The top tier, and where Qwen4 lands (2026-12-04)
+
+The agents that score 16/18 or better on [pibench](pibench.md), side by side. "Time per task" is pibench's median per
+attempt; decode is what `scripts/llm` gives (expert cache where it helps).
+
+| Model | pibench | Time per task | Vision | Decode with `scripts/llm` |
+|---|---:|---:|---:|---:|
+| [Groot-19B-A3B](models/groot-19b-a3b.md) | **18/18** | 3.1 min | 74% | 47 tok/s |
+| [Flint](models/flint.md) | **18/18** | 4.3 min | text only | 32 tok/s |
+| [Gemma 4 26B-A4B](models/gemma4-26b-a4b.md) | **18/18** | 4.8 min | **100%** | 30 tok/s |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b.md) | 17/18 | **1.6 min** | 97% | 25 tok/s |
+| [ThinkingCap Gemma 4 26B](models/thinkingcap-gemma4-26b-a4b.md) | 17/18 | 5.5 min | not run | 17.4 tok/s |
+| [Qwen3.8 distill](models/qwen3.8-35b-a3b-distill.md) | 16/18 | 2.5 min | 88% | 49 tok/s |
+| [Qwen3.6-35B-A3B](models/qwen3.6-35b-a3b.md) | 16/18 | 3.4 min | **100%** | 39 tok/s |
+| [Bonsai 2 27B](models/bonsai2-27b.md) (32K) | 16/18 | 6.0 min | 98% | 38 tok/s |
+
+What it says about Qwen4:
+
+- **It finishes jobs fastest.** The lowest decode speed of the big models, yet the shortest time per task: it writes
+  about half the tokens Qwen3.6 does (1,774 against 3,480 per attempt) and goes straight at the task.
+- **Agent and eyes in one model.** Only Gemma 4 26B beats it at both (18/18 and 100%), at three times the time per task.
+  Its boxes come in pixels when asked 78% of the time, the best here (Bonsai 2: 67%, the other Qwens 7–21%).
+- **A clear step up from Qwen3.6** for agent work: one more task solved, fewer hidden tests failed, half the time.
+- **Not ahead of the 18/18 models.** 17 against 18 is one failed attempt out of 18; pibench no longer separates the
+  top four. A harder benchmark would be needed to say more.
+- **Slow when you read along.** 25 tok/s shows in long answers, and the expert cache and MTP, worth +20–58% on the
+  others, don't help it at 8 GB. It also needs ~21 GB of free RAM, 33 GB of disk and a second llama.cpp build.
+
 ## How they behave
 
 Numbers say how often; this says how. Drawn from reading the pibench transcripts and vision answers of the models
@@ -156,6 +184,7 @@ The last column says how much we watched each one, so you know how far to trust 
 | [Flint](models/flint.md) | **careful** | Probes pages before scraping (~3 times per attempt), audits beyond the bug report, checks raw bytes with `xxd`, cleans up after itself | Wanders: the same chore took 6 min once and 13 the next. Can't see images | pibench, 18 attempts |
 | [Gemma 4 26B-A4B](models/gemma4-26b-a4b.md) | **thorough** | Thinks long, acts in few steps, chases odd data until it understands it (found the missing charset with `curl -I`) | Fumbled pi's tool format (8 calls without a file path) and recovered every time. Boxes in its own 0–1000 y-first format | pibench, vision |
 | [Nemotron Bolt 74B](models/nemotron-bolt-74b.md) | **deliberate** | Very few tool calls and tool errors; tests edge cases nobody asked for; perfect OCR, charts and drawings | Slow (5–10 min a job). Chased a symptom until it timed out; draws boxes about twice as tall as they are | pibench, vision |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b.md) | **brisk** | Half Qwen3.6's tokens and time per pibench attempt, 2–17 tool calls a task; pixel boxes when asked | Its one miss scraped part of an author list and stopped; slow decode | pibench scores and counts only (transcripts not read yet), vision |
 | [Qwen3.6-35B-A3B](models/qwen3.6-35b-a3b.md) | **direct** | Read, edit, test, done; little thinking for a big model; perfect vision | Shallow checks (30 quotes with empty authors, "done"); fixes what you report, not always what's hiding; once overwrote a provided file | pibench, vision |
 | [Qwen3.8 distill](models/qwen3.8-35b-a3b-distill.md) | **quick** | Among the quickest big models per job; test-driven on code; the tersest thinker on the code check (under 800 tokens) | Writes scrapers from memory without looking (0.1 probes per attempt), so it's wrong in the ways memory is wrong | pibench, vision |
 | [Bonsai 2 27B](models/bonsai2-27b.md) | **roomier** | Sound reasoning; 16/18 at 32K, 97% of hidden tests; best at boxes in pixels, as asked | At 16K it was cut off mid-thought in two thirds of its attempts (14/18); even at 32K, long scraping jobs run close to the limit | pibench, vision |
@@ -177,6 +206,7 @@ whether it *reads* what it looked at. The full story, with examples, is in
 | Long agent sessions (128K) | [**Flint**](models/flint.md) | 18/18 on pibench, the best published agentic scores here, 128K, prompts 2.5× faster than Qwen3.6. Can't see images. |
 | A dependable all-rounder that sees | [**Gemma 4 26B-A4B**](models/gemma4-26b-a4b.md) | 18/18 on pibench and 100% on the vision probe. Slower per job than the Qwens. |
 | Quick turns | [**Qwen3.8 distill**](models/qwen3.8-35b-a3b-distill.md) | One of the quickest big models per job (2.5 min median; Ornith 2.2), 16/18, 128K; with `scripts/llm`'s expert cache it decodes about as fast as Groot (49.0 and 47.4 tok/s, ±13% run to run). Double-check its scraped data. |
+| Agent jobs done soonest, with eyes | [**Qwen4-35B-A3B**](models/qwen4-35b-a3b.md) | 17/18 on pibench at 1.6 min a task, the quickest here; 97% on the vision probe and boxes in pixels when asked. Only 25 tok/s, so slow to read along; needs a second llama.cpp build. |
 | Careful image reading at 128K | [**Qwen3.6-35B-A3B**](models/qwen3.6-35b-a3b.md) | 100% on the vision probe, 16/18 on pibench. |
 | Fast image reading | [**Qwen3-VL-8B**](models/qwen3-vl-8b.md) | 5 s per image, perfect OCR, all on the GPU. Weaker at counting. |
 | A small vision model that acts on what it sees | [**LFM3-VL-2B**](models/lfm3-vl-2b.md) | 60/60 one-picture tool decisions with thinking, ~3 s each, 2.6 GB. One fresh question per step; not an agent ([visual control](visual-control.md)). |
