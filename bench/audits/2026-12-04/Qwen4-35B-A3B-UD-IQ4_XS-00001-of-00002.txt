@@ -35,7 +35,7 @@ file: models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
     tokenizer.chat_template: 11373 chars, sha256 50383841da44f207
     text it emits verbatim: 20 pieces >= 25 chars, 0 not in the reference (read these):
   ok    tokenizer.chat_template: no hidden characters, no Jinja internals
-    template written to /tmp/claude-1000/-home-ricardodeazambuja-backup-GitStuff-8gb-vram-ai-agent-adventures/67429c86-56b1-4bfb-af64-33b47300e5fa/scratchpad/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.jinja
+    template written to <scratchpad>/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.jinja
 
 [4] compared with bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja
   WARN  chat template differs from the reference (17 diff lines); read the diff:
@@ -58,4 +58,4 @@ file: models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
                {%- if message.get('tool_calls') -%}
 
 verdict: needs a human read of the WARN lines above
-ERROR conda.cli.main_run:execute(47): `conda run python /home/ricardodeazambuja/backup/GitStuff/8gb-vram-ai-agent-adventures/utils/audit-gguf.py models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja --dump-template /tmp/claude-1000/-home-ricardodeazambuja-backup-GitStuff-8gb-vram-ai-agent-adventures/67429c86-56b1-4bfb-af64-33b47300e5fa/scratchpad/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.jinja` failed. (See above for error)
+ERROR conda.cli.main_run:execute(47): `conda run python utils/audit-gguf.py models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja --dump-template <scratchpad>/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.jinja` failed. (See above for error)

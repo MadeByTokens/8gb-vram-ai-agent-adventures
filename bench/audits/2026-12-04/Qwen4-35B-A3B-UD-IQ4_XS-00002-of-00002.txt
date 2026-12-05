@@ -218,4 +218,4 @@ file: models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
       … 30 more lines
 
 verdict: needs a human read of the WARN lines above
-ERROR conda.cli.main_run:execute(47): `conda run python /home/ricardodeazambuja/backup/GitStuff/8gb-vram-ai-agent-adventures/utils/audit-gguf.py models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja --dump-template /tmp/claude-1000/-home-ricardodeazambuja-backup-GitStuff-8gb-vram-ai-agent-adventures/67429c86-56b1-4bfb-af64-33b47300e5fa/scratchpad/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.jinja` failed. (See above for error)
+ERROR conda.cli.main_run:execute(47): `conda run python utils/audit-gguf.py models/qwen4-35b-a3b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja --dump-template <scratchpad>/qwen4/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.jinja` failed. (See above for error)

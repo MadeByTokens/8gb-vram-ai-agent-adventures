@@ -54,7 +54,7 @@ It needs about **21 GB of free RAM**: close the browser first.
 It needs llama.cpp with upstream `74e7f4465` (#33626, "model: qwen4"), which our default build
 (`adventures-sync-2026-11-08`) doesn't have (it fails with an unknown tokenizer pre `qwen4`). Merging upstream into
 our branch conflicted heavily, so for now Qwen4 runs from a second build, upstream `df636cd87` (2026-12-04)
-plus our `--moe-cache-max-batch` patch, branch `adventures-sync-2026-12-04` (not pushed yet). Qwen4 doesn't use
+plus our `--moe-cache-max-batch` patch, branch `adventures-sync-2026-12-04` in our fork. Qwen4 doesn't use
 the expert cache, so a stock upstream build at `df636cd87` or later works too. `run-qwen.sh` looks for it in
 `../llama.cpp-sync1204/build/`, or wherever `QWEN4_LLAMA` points.
 

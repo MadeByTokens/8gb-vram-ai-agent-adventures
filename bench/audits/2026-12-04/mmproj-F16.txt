@@ -232,4 +232,4 @@ file: models/qwen4-35b-a3b/mmproj-F16.gguf (0.90 GB)
       … 30 more lines
 
 verdict: needs a human read of the WARN lines above
-ERROR conda.cli.main_run:execute(47): `conda run python /home/ricardodeazambuja/backup/GitStuff/8gb-vram-ai-agent-adventures/utils/audit-gguf.py models/qwen4-35b-a3b/mmproj-F16.gguf --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja --dump-template /tmp/claude-1000/-home-ricardodeazambuja-backup-GitStuff-8gb-vram-ai-agent-adventures/67429c86-56b1-4bfb-af64-33b47300e5fa/scratchpad/qwen4/mmproj-F16.jinja` failed. (See above for error)
+ERROR conda.cli.main_run:execute(47): `conda run python utils/audit-gguf.py models/qwen4-35b-a3b/mmproj-F16.gguf --ref bench/audits/2026-12-04/qwen4-35b-a3b-ref-chat_template.jinja --dump-template <scratchpad>/qwen4/mmproj-F16.jinja` failed. (See above for error)

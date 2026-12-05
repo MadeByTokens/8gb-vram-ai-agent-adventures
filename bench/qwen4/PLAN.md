@@ -21,7 +21,7 @@ Read this first after a restart, then continue with the first unchecked step.
   only (`7fd00690b`, hand-applied: upstream's `max_batch` constant became the configurable member).
   It lives in a worktree, `../llama.cpp-sync1204`, built in its own `build/`. **The default build and
   every other model are untouched**; only `QMODEL=qwen4` uses the new build (`QWEN4_LLAMA`).
-  Bonsai 2 (PTQ1_0), Dory and LocateAnything still need the old build. Not pushed to origin.
+  Bonsai 2 (PTQ1_0), Dory and LocateAnything still need the old build. Pushed to origin 2026-12-04.
 - Smoke test of the new build: LFM3-1.7B 104 tok/s (old build: 106).
 - Known upstream bug: #33673, CUDA illegal memory access with MTP draft depth >= 2. Use `--spec-draft-n-max 1`.
 - Template: `reasoning_effort` must be one of xhigh/high/low/off (anything else raises). pi entry
@@ -60,5 +60,5 @@ Read this first after a restart, then continue with the first unchecked step.
 - [x] 9. (done 2026-12-04 except the vision probe and docs/up-next.md, which has unrelated uncommitted edits) Vision probe (optional), docs: `docs/models/qwen4-35b-a3b.md`, `scripts/llm` entry (NAMES, model(),
       page()), scoreboard row, cheatsheet (`scripts/llm list --md`), `docs/up-next.md`, `docs/reproduce.md`,
       `bench/check_numbers.py`. Commit inputs + raw outputs with the write-up.
-- [ ] 10. Ask the user before: pushing either repo, making the new build the default, or retrying the
+- [x] 10. (both repos pushed 2026-12-04 with the user's OK) Ask the user before: pushing either repo, making the new build the default, or retrying the
       full merge (Bonsai 2 / Dory / LocateAnything onto the new upstream).
