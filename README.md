@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/header.jpg" alt="8GB VRAM AI Agent Adventures: big local models, one modest laptop GPU. An expedition map on a workbench with a glowing 8 GB graphics card at its center, wired to landmarks: two dragons, a gem, a bonsai, a flint stone, a lightning-struck mountain, a bird, a fenced sandbox with a robot, a campsite and a small graveyard." width="100%">
+</p>
+
 # 8GB VRAM AI Agent Adventures 🎒
 
 **Big local models, a modest laptop GPU, and an AI agent writing code on top. What could go wrong?**
